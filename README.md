@@ -22,6 +22,7 @@ This is a Bare-Metal, register level Board Support Package for the **STM32F407G-
 | STM32F407G-DISC1 | Target board |
 | BME280 breakout (I2C) | Temperature / humidity sensor
 | USB-to-TTL adapter | UART output on PC 
+| TXB0108 Logic Level Coverter |  Low to High transmission safety
 
 
 
