@@ -2,7 +2,7 @@
 
 This is a Bare-Metal, register level Board Support Package for the **STM32F407G-DISC1** (STM32F407VGT6, Cortex-M4)
 
-**End Goal** - Sensing foundation of an [HVAC](https://en.wikipedia.org/wiki/Heating,_ventilation,_and_air_conditioning)-style controller by reading the temperature and humidity from the sensor via [I2C](https://en.wikipedia.org/wiki/I2C) and stream the readings over [UART](https://en.wikipedia.org/wiki/Universal_asynchronous_receiver-transmitter)
+**End Goal** - Sensing foundation of an [HVAC](https://en.wikipedia.org/wiki/Heating,_ventilation,_and_air_conditioning)-style controller by reading the temperature and humidity from the sensor via [I2C](https://en.wikipedia.org/wiki/I2C) or [SPI](https://en.wikipedia.org/wiki/Serial_Peripheral_Interface) and stream the readings over [UART](https://en.wikipedia.org/wiki/Universal_asynchronous_receiver-transmitter)
 
 ## Status
 
