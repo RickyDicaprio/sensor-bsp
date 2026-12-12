@@ -14,28 +14,39 @@
 
 #include "stm32f407xx.h"
 
+
+/**********************************************************************************************
+ *						GPIO Configuration and Handle Structural Definitions				  *
+ **********************************************************************************************/
+
 /* 
- *  This is Configuration structure for a GPIO pin
+ *  This is the Configuration structure for a GPIO pin.
  */
 
 typedef struct {
-    uint8_t PinNumber;                          /*!< possible values from @GPIO_PIN >*/
-    uint8_t PinMode;                            /*!< possible values from @GPIO_MODES >*/
-    uint8_t PinOPType;                          /*!< possible values from @GPIO_OTYPE >*/
-    uint8_t PinSpeed;                           /*!< possible values from @GPIO_SPEED >*/
-    uint8_t PinPuPdControl;                     /*!< possible values from @GPIO_PUPD >*/
-    uint8_t PinAltFunction;                     /*!< possible values from @GPIO_ALT >*/
+    u8 PinNumber;                          /*!< possible values from @GPIO_PIN >*/
+    u8 PinMode;                            /*!< possible values from @GPIO_MODES >*/
+    u8 PinOPType;                          /*!< possible values from @GPIO_OTYPE >*/
+    u8 PinSpeed;                           /*!< possible values from @GPIO_SPEED >*/
+    u8 PinPuPdControl;                     /*!< possible values from @GPIO_PUPD >*/
+    u8 PinAltFunction;                     /*!< possible values from @GPIO_ALT >*/
 } GPIO_PinConfig_t;
 
 
 /* 
- * This is a Handle structure for a GPIO pin
+ * This is the Handle structure for a GPIO pin
  */
 
 typedef struct {
     GPIO_TypeDef *pGPIOx;                       /*!< This holds the base address of the GPIO port to which the pin belongs >*/
-    GPIO_PinConfig_t GPIO_PinConfig;            /*!< This holds the GPIO pin configuration settings >*/
+    GPIO_PinConfig_t GPIO_PinConfig;            /*!< This holds the GPIO pin configurations done by the user/maker >*/
 } GPIO_Handle_t;
+
+
+
+/**********************************************************************************************
+ *						All the possible Values for Configuring USART						  *
+ **********************************************************************************************/
 
 /* 
  *  @GPIO_PIN
@@ -95,6 +106,7 @@ typedef struct {
 #define GPIO_PUPD_NONE          0b00
 #define GPIO_PUPD_PU            0b01
 #define GPIO_PUPD_PD            0b10
+#define GPIO_PUPD_RESERVED      0b11
 
 
 /*
@@ -102,12 +114,26 @@ typedef struct {
  *  GPIO pin Alternate Function modes
  */
 
-
+#define GPIO_ALTFN_MODE_0		0
+#define GPIO_ALTFN_MODE_1		1
+#define GPIO_ALTFN_MODE_2		2
+#define GPIO_ALTFN_MODE_3		3
+#define GPIO_ALTFN_MODE_4		4
+#define GPIO_ALTFN_MODE_5		5
+#define GPIO_ALTFN_MODE_6		6
+#define GPIO_ALTFN_MODE_7		7
+#define GPIO_ALTFN_MODE_8		8
+#define GPIO_ALTFN_MODE_9		9
+#define GPIO_ALTFN_MODE_10		10
+#define GPIO_ALTFN_MODE_11		11
+#define GPIO_ALTFN_MODE_12		12
+#define GPIO_ALTFN_MODE_13		13
+#define GPIO_ALTFN_MODE_14		14
+#define GPIO_ALTFN_MODE_15		15
 
 
 /* *****************************************************************************************
- *                               APIs supported by this driver
- *           
+ *                               APIs supported by this driver                             *
  *******************************************************************************************/
 
 /* 
@@ -115,7 +141,7 @@ typedef struct {
  */
 
 
-void GPIO_PeriClockControl(GPIO_TypeDef *pGPIOx, uint8_t EnorDi);
+void GPIO_PeriClockControl(GPIO_TypeDef *pGPIOx, u8 EnorDi);
 
 /* 
  *  Init & DeInit
@@ -131,19 +157,19 @@ void GPIO_DeInit(GPIO_TypeDef* pGPIOx);        /*!< By this we will get the base
  *  Data Read & Write
  */
 
-uint8_t GPIO_ReadInputPin(GPIO_TypeDef* pGPIOx, uint8_t PinNumber);
-uint16_t GPIO_ReadInputPort(GPIO_TypeDef* pGPIOx);
-void GPIO_WriteOuputPin(GPIO_TypeDef* pGPIOx, uint8_t PinNumber, uint8_t Value);
-void GPIO_WriteOutputPort(GPIO_TypeDef* pGPIOx, uint16_t Value);
-void GPIO_ToggleOutputPin(GPIO_TypeDef* pGPIOx, uint8_t PinNumber);
+u8 GPIO_ReadInputPin(GPIO_TypeDef* pGPIOx, u8 PinNumber);
+u16 GPIO_ReadInputPort(GPIO_TypeDef* pGPIOx);
+void GPIO_WriteOutputPin(GPIO_TypeDef* pGPIOx, u8 PinNumber, u8 Value);
+void GPIO_WriteOutputPort(GPIO_TypeDef* pGPIOx, u16 Value);
+void GPIO_ToggleOutputPin(GPIO_TypeDef* pGPIOx, u8 PinNumber);
 
 /* 
  *  IRQ Configuration and ISR handling
  */
 
-void GPIO_IRQEnOrDi(uint8_t IRONumber, uint8_t EnorDi);
-void GPIO_IRQPriorityConfig(uint8_t IRONumber, uint8_t IRQPriority);
-void GPIO_ISRHandling(uint8_t PinNumber);
+void GPIO_IRQEnOrDi(u8 IRQNumber, u8 EnorDi);
+void GPIO_IRQPriorityConfig(u8 IRQNumber, u8 IRQPriority);
+void GPIO_ISRHandling(u8 PinNumber);
 
 
 
