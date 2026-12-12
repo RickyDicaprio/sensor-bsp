@@ -7,9 +7,9 @@ This is a Bare-Metal, register level Board Support Package for the **STM32F407G-
 ## Status
 
 - [x] GPIO Driver
+- [x] SPI Drivers
 - [ ] USART Driver
 - [ ] I2C Driver
-- [ ] SPI Drivers
 - [ ] BME280 sensor layer
 - [ ] Test sample for each driver layer
 - [ ] CI pipeline
