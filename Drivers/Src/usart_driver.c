@@ -6,5 +6,452 @@
  */
 
 
+#include "usart_driver.h"
+#include "rcc_driver.h"
+
+
+/*
+ *  Peripheral Clock Enable
+ */
+/* ***************************************************************
+ *  @fn                 - USART_PeriClockControl
+ * @brief               - Initializes the USART's peripheral clock.
+ *
+ * @param[in]           - A pointer to the USARTx_TypeDef structure
+ *
+ * ***************************************************************/
+
+
+
+
+void USART_PeriClockControl(USARTx_TypeDef* pUSARTx, u8 EnOrDi) {
+	if(EnOrDi == ENABLE) {
+		if(pUSARTx == USART1) 		{ USART1_CLK_EN(); }
+		else if(pUSARTx == USART2) 	{ USART2_CLK_EN(); }
+		else if(pUSARTx == USART3) 	{ USART3_CLK_EN(); }
+		else if(pUSARTx == UART4) 	{ UART4_CLK_EN();  }
+		else if(pUSARTx == UART5) 	{ UART5_CLK_EN();  }
+		else if(pUSARTx == USART6) 	{ USART6_CLK_EN(); }
+	} else {
+		if(pUSARTx == USART1) 		{ USART1_CLK_DI(); }
+		else if(pUSARTx == USART2) 	{ USART2_CLK_DI(); }
+		else if(pUSARTx == USART3) 	{ USART3_CLK_DI(); }
+		else if(pUSARTx == UART4)	{ UART4_CLK_DI();  }
+		else if(pUSARTx == UART5) 	{ UART5_CLK_DI();  }
+		else if(pUSARTx == USART6) 	{ USART6_CLK_DI(); }
+	}
+}
+
+
+
+
+
+/*
+ * 	Init & DeInit Operations
+ */
+
+/* ***************************************************************
+ *  @fn                 - USART_SetBaudRate
+ * @brief               -
+ *
+ * @param[in]           - A pointer to the USART_TypeDef structure
+ * @param[in]           - The baud rate to be configured
+ *
+ * ***************************************************************/
+
+void USART_SetBaudRate(USARTx_TypeDef *pUSARTx, u32 BaudRate) {
+	u32 PCLKx;
+	if(pUSARTx == USART1 || pUSARTx == USART6) {
+		PCLKx = RCC_GetPCLK2Value();	// USART1 and USART6 are on the apb2 bus
+	} else {
+		PCLKx = RCC_GetPCLK1Value();
+	}
+
+	u16 F_Part, M_Part;
+	// Getting the OVER8 bit from the CR1 register
+	u8 OVER8 = ((pUSARTx->CR[0] >> 15) & 1);
+
+	// Computing the USARTDIV by precalculating it by 100 for easy mantissa and fractional part extraction
+	u32 usartDiv = (PCLKx * 100)/(8 * (2-OVER8) * BaudRate);
+
+
+	M_Part = usartDiv/100;
+
+	// Rouding off the Fractional part as we calculate it.
+	F_Part = (((usartDiv - (M_Part*100)) * 8 * (2-OVER8)) + 50)/100;
+
+	// For this refer the note on page 973 in the reference manual
+	F_Part = (OVER8 == 0 ? (F_Part & 0x0F) : (F_Part & 0x07));
+
+
+	pUSARTx->BRR = ((M_Part << 4) | (F_Part));
+}
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_Init
+ * @brief               - Initializes the USART peripheral according to the configuration structure provided by the user
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ *
+ * ***************************************************************/
+
+void USART_Init(USARTx_Handle_t *pUSARTx_Handle) {
+	USART_PeriClockControl(pUSARTx_Handle->pUSARTx, ENABLE); // we can do this in the driver code as well
+
+	/********************************* Configuration of CR1 ***************************************/
+
+	// 1. Mode Configuration
+	if(pUSARTx_Handle->USARTx_Config.Mode == USART_MODE_RX) {
+		// USART Rx Mode
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << 2);
+	} else if(pUSARTx_Handle->USARTx_Config.Mode == USART_MODE_TX){
+		// USART Tx Mode
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << 3);
+	} else {
+		// USART Rx and Tx Mode
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << 2) | (1 << 3);
+	}
+
+
+	// 2. Word Length Configuration
+	pUSARTx_Handle->pUSARTx->CR[0] &= ~(1 << 12);
+	pUSARTx_Handle->pUSARTx->CR[0] |= (pUSARTx_Handle->USARTx_Config.WordLength << 12);
+
+	// 3. Parity Control Configuration
+	if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_DI) {
+		pUSARTx_Handle->pUSARTx->CR[0] &= ~(1 << 10);
+	} else if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_EVEN){
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << 10);
+		pUSARTx_Handle->pUSARTx->CR[0] &= ~(1 << 9);
+	} else if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_ODD) {
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << 10);
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << 9);
+	}
+
+
+	/********************************* Configuration of CR2 ***************************************/
+	// 4. Stop bits configuration
+
+	pUSARTx_Handle->pUSARTx->CR[1] &= ~(0x3 << 12);
+	pUSARTx_Handle->pUSARTx->CR[1] |= (pUSARTx_Handle->USARTx_Config.NoOfStopBits << 12);
+
+
+	/********************************* Configuration of CR3 ***************************************/
+	// 5. Hardware Flow Control Configuration
+
+	pUSARTx_Handle->pUSARTx->CR[2] &= ~(0x3 << 8);
+	pUSARTx_Handle->pUSARTx->CR[2] |= (pUSARTx_Handle->USARTx_Config.HWFlowControl << 8);
+
+	/********************************* Configuration of BRR ***************************************/
+	// 6. Baud Rate Configuration
+
+	USART_SetBaudRate(pUSARTx_Handle->pUSARTx, pUSARTx_Handle->USARTx_Config.BaudRate);
+
+}
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_DeInit
+ * @brief               - De-Initializes the USART peripheral.
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ *
+ * ***************************************************************/
+
+void USART_DeInit(USARTx_Handle_t *pUSARTx) {
+	if(pUSARTx == USART1) {
+		USART1_RST();
+	} else if(pUSARTx == USART2) {
+		USART2_RST();
+	} else if(pUSARTx == USART3) {
+		USART3_RST();
+	} else if(pUSARTx == UART4) {
+		UART4_RST();
+	} else if(pUSARTx == UART5) {
+		UART5_RST();
+	} else if(pUSARTx == USART6) {
+		USART6_RST();
+	}
+}
+
+
+
+
+/*
+ *	Read & Write Operations
+ */
+
+
+/* ***************************************************************
+ *  @fn                 - USART_SendData
+ * @brief               - Sends data using the USART peripheral
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ * @param[in]           - A pointer to the array of 8 bytes each or an array of characters
+ * @param[in]           - The number of bytes to be transmitted
+ *
+ * ***************************************************************/
+
+void USART_SendData(USARTx_Handle_t *pUSARTx_Handle, u8 *pTxBuffer, u32 Len) {
+
+
+   // Loop over until "Len" number of bytes are transferred
+	for(u32 i = 0 ; i < Len; i++) {
+		/*
+		 * TXE bit is set by hardware and it indicates, data has been moved from TDR to the shift register and the data transmission has started.
+		 * The TDR register is empty.
+		 * The next data can be written in the USART_DR register without overwriting the previous data.
+		 */
+		while(!USART_GetFlagStatus(pUSARTx_Handle->pUSARTx,  USART_SR_TXE)); // wait here if TXE = 0 .i.e data is being written to the DR.
+
+         // Check the USART_WordLength for 9BIT or 8BIT in a frame
+		if(pUSARTx_Handle->USARTx_Config.WordLength == USART_WORDLEN_9) {
+			// if 9BIT, load the DR with 2bytes masking the bits other than first 9 bits
+			pUSARTx_Handle->pUSARTx->DR = (*((u16*)pTxBuffer) & (u16)0x01FF);
+
+			// check for parity bit
+			if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_DI) {
+				// No parity is used in this transfer. so, 9bits of user data will be sent
+				pTxBuffer += 2;
+			}
+			else {
+				//Parity is enabled so 8 bits will be sent
+				//The 9th bit will be replaced by the parity bit by the hardware
+				pTxBuffer++;
+			}
+		}
+		else {
+			// This is 8bit data transfer
+			pUSARTx_Handle->pUSARTx->DR = (*pTxBuffer  & (u8)0xFF);
+			pTxBuffer++;
+		}
+	}
+
+	//Wait here till TC flag is set in the SR
+	while(!USART_GetFlagStatus(pUSARTx_Handle->pUSARTx, USART_SR_TC));
+}
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_RecieveData
+ * @brief               - Recieves data using the USART peripheral
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ * @param[in]           - A pointer to the array of 8 bytes each or an array of characters where the data recieved is to be stored.
+ * @param[in]           - The number of bytes to be recieved
+ *
+ * ***************************************************************/
+
+void USART_RecieveData(USARTx_Handle_t* pUSARTx_Handle, u8 *pRxBuffer, u32 Len) {
+	for(u32 i = 0; i < Len; i++) {
+		// Wait until the data is being recieved i.e. wait until the RXNE bit is set.
+		while(!USART_GetFlagStatus(pUSARTx_Handle->pUSARTx, USART_SR_RXNE));
+
+		// 9 Bit word length
+		if(pUSARTx_Handle->USARTx_Config.WordLength == USART_WORDLEN_9) {
+			if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_DI) {
+				*((u16*)pRxBuffer) = (pUSARTx_Handle->pUSARTx->DR & (u16)0x1FF);
+				pRxBuffer += 2;
+			} else {
+				*pRxBuffer = pUSARTx_Handle->pUSARTx->DR & (u8)0xFF;
+				pRxBuffer++;
+			}
+		} else { // 8 Bit word length
+			if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_DI) {
+				*pRxBuffer = pUSARTx_Handle->pUSARTx->DR & (u8)0xFF;
+			} else {
+				*pRxBuffer = pUSARTx_Handle->pUSARTx->DR & (u8)0x7F;
+			}
+			pRxBuffer++;
+		}
+	}
+}
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_SendDataIT
+ * @brief               - Recieves data using the USART peripheral also configures interrupts
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ * @param[in]           - A pointer to the array of 8 bytes each or an array of characters where the data recieved is to be stored.
+ * @param[in]           - The number of bytes to be recieved
+ *
+ * ***************************************************************/
+
+u8 USART_SendDataIT(USARTx_TypeDef* pUSARTx, u8 *pTxBuffer, u32 Len) {
+
+}
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_RecieveDataIT
+ * @brief               - Recieves data using the USART peripheral also configures interrupts
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ * @param[in]           - A pointer to the array of 8 bytes each or an array of characters where the data recieved is to be stored.
+ * @param[in]           - The number of bytes to be recieved
+ *
+ * ***************************************************************/
+
+u8 USART_RecieveDataIT(USARTx_TypeDef* pUSARTx, u8 *pRxBuffer, u32 Data) {
+}
+
+
+
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_IRQPriorityConfig
+ * @brief               - Recieves data using the USART peripheral also configures interrupts
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ * @param[in]           - A pointer to the array of 8 bytes each or an array of characters where the data recieved is to be stored.
+ * @param[in]           - The number of bytes to be recieved
+ *
+ * ***************************************************************/
+
+void USART_IRQPriorityConfig(u8 IRQNumber, u32 IRQPriority) {
+	u32 value = IRQPriority << 4;
+	NVIC->IPR[IRQNumber/4] &= ~(0xFFUL << ((IRQNumber%4)*8));
+	NVIC->IPR[IRQNumber/4] |= ~(IRQPriority << ((IRQNumber%4)*8));
+}
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_IRQInterruptConfig
+ * @brief               - Recieves data using the USART peripheral also configures interrupts
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ * @param[in]           - A pointer to the array of 8 bytes each or an array of characters where the data recieved is to be stored.
+ * @param[in]           - The number of bytes to be recieved
+ *
+ * ***************************************************************/
+
+void USART_IRQInterruptConfig(u8 IRQNumber, u8 EnorDi) {
+	if(EnorDi == ENABLE) {
+		NVIC->ISER[IRQNumber/32] |= (1UL << (IRQNumber%32));
+	} else {
+		NVIC->ICER[IRQNumber/32] |= (1UL << (IRQNumber%32));
+	}
+}
+
+
+
+
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_IRQHandling
+ * @brief               - Recieves data using the USART peripheral also configures interrupts
+ *
+ * @param[in]           - A pointer to the USART_Handle structure
+ * @param[in]           - A pointer to the array of 8 bytes each or an array of characters where the data recieved is to be stored.
+ * @param[in]           - The number of bytes to be recieved
+ *
+ * ***************************************************************/
+
+void USART_IRQHandling(USARTx_Handle_t *pHandle) {
+	// 1. Check the TC and TCIE (Transmission Complete Flag)
+
+
+	// 2. TXE and TXEIE
+
+
+	// 3. RXNE and RXNEIE
+
+
+}
+
+
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_PeripheralControl
+ * @brief               - Sets or clears the UE bit in the CR1 register
+ *
+ * @param[in]           - A pointer to the USART_TypeDef structure
+ * @param[in]           - ENABLE or DISABLE
+ *
+ * Note					- Refer the RM0090 pg no. 965 & 1006 for more details
+ *
+ * ***************************************************************/
+
+void USART_PeripheralControl(USARTx_TypeDef *pUSARTx, u8 EnOrDi) {
+    if(EnOrDi == ENABLE) {
+        pUSARTx->CR[0] |= (1 << 13);  // Set UE (USART Enable) bit
+    } else {
+        pUSARTx->CR[0] &= ~(1 << 13); // Clear UE bit
+    }
+}
+
+
+
+
+/* ***************************************************************
+ *  @fn                 - USART_GetFlagStatus
+ * @brief               - Returns the status of the respective flag whether it is SET or CLEARED
+ *
+ * @param[in]           - A pointer to the USART_TypeDef structure
+ * @param[in]           - Name of the flag.
+ *
+ * @return				- 1 or 0
+ *
+ * Note 				- Refer the usart_driver.h for various flag names in the SR register
+ *
+ * ***************************************************************/
+
+u8 USART_GetFlagStatus(USARTx_TypeDef *pUSARTx, u8 FlagName) {
+	if(FlagName == USART_SR_PE) {
+		return (pUSARTx->SR >> USART_SR_PE) & 1;
+	} else if(FlagName == USART_SR_FE) {
+		return (pUSARTx->SR >> USART_SR_FE) & 1;
+	} else if(FlagName == USART_SR_NF) {
+		return (pUSARTx->SR >> USART_SR_NF) & 1;
+	} else if(FlagName == USART_SR_ORE) {
+		return (pUSARTx->SR >> USART_SR_ORE) & 1;
+	} else if(FlagName == USART_SR_IDLE) {
+		return (pUSARTx->SR >> USART_SR_IDLE) & 1;
+	} else if(FlagName == USART_SR_RXNE) {
+		return (pUSARTx->SR >> USART_SR_RXNE) & 1;
+	} else if(FlagName == USART_SR_TC) {
+		return (pUSARTx->SR >> USART_SR_TC) & 1;
+	} else if(FlagName == USART_SR_TXE) {
+		return (pUSARTx->SR >> USART_SR_TXE) & 1;
+	} else if(FlagName == USART_SR_LBD) {
+		return (pUSARTx->SR >> USART_SR_LBD) & 1;
+	} else if(FlagName == USART_SR_CTS) {
+		return (pUSARTx->SR >> USART_SR_CTS) & 1;
+	}
+	return 0;
+}
+
+
+
+
+
+
+
+
+
+
 
 

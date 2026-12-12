@@ -5,6 +5,7 @@
  *      Author: rajat
  */
 
+#include <stddef.h>
 #include <stdint.h>
 
 #ifndef STM32F407XX_H_
@@ -12,37 +13,20 @@
 
 #define __IO volatile
 
+#define u8 		uint8_t
+#define u16 	uint16_t
+#define u32 	uint32_t
+#define u64 	uint64_t
+
 
 
 /************************************* Processor Specific Details ************************************/
 
 /*
- *  ARM Cortex Mx Processor NVIC ISERx register Address
+ *  Base address of the NVIC
  */
 
-#define NVIC_ISER0				((__IO uint32_t*)0xE000E100)
-#define NVIC_ISER1				((__IO uint32_t*)0xE000E104)
-#define NVIC_ISER2				((__IO uint32_t*)0xE000E108)
-#define NVIC_ISER3				((__IO uint32_t*)0xE000E10C)
-
-
-/*
- *  ARM Cortex Mx Processor NVIC ICERx register Address
- */
-
-#define NVIC_ICER0				((__IO uint32_t*)0xE000E180)
-#define NVIC_ICER1				((__IO uint32_t*)0xE000E184)
-#define NVIC_ICER2				((__IO uint32_t*)0xE000E188)
-#define NVIC_ICER3				((__IO uint32_t*)0xE000E18C)
-
-
-/*
- * ARM Cortex Mx Processor Interrupt Priority Register Address
- */
-#define NVIC_IPR_BASE			((__IO uint32_t*)0xE000E400)
-
-#define NO_PR_BITS_IMPLEMENTED	4
-
+#define NVIC_BASE				0xE000E100UL
 
 
 
@@ -52,8 +36,8 @@
 
 #define SRAM2_BASE   			0x2001C000UL
 #define SRAM1_BASE   			0x20000000UL
-#define ROM_BASE     			0x1FFF0000UL  /* also known as system memory. */
-#define FLASH_BASE   			0x08000000UL   /* addresses cannot be signed */
+#define ROM_BASE     			0x1FFF0000UL  	/* also known as system memory. */
+#define FLASH_BASE   			0x08000000UL   	/* addresses cannot be signed */
 
 /*
  * APBx and AHBx Bus Peripheral base address
@@ -75,11 +59,11 @@
  * AHB2 Peripherals Base Addresses
  */
 
-#define RNG 					(AHB2PERIPH_BASE + 60800UL)
-#define HASH					(AHB2PERIPH_BASE + 60400UL)
-#define CRYP					(AHB2PERIPH_BASE + 60000UL)
-#define DCMI					(AHB2PERIPH_BASE + 50000UL)
-#define USB_OTG_FS				(AHB2PERIPH_BASE + 00000UL)
+#define RNG 					(AHB2PERIPH_BASE + 0x60800UL)
+#define HASH					(AHB2PERIPH_BASE + 0x60400UL)
+#define CRYP					(AHB2PERIPH_BASE + 0x60000UL)
+#define DCMI					(AHB2PERIPH_BASE + 0x50000UL)
+#define USB_OTG_FS				(AHB2PERIPH_BASE + 0x00000UL)
 
 /*
  * AHB1 Peripherals Base Addresses
@@ -167,15 +151,15 @@
  */
 
 typedef struct {
-	__IO uint32_t MODER;
-	__IO uint32_t OTYPER;
-	__IO uint32_t OSPEEDR;
-	__IO uint32_t PUPDR;
-	__IO uint32_t IDR;
-	__IO uint32_t ODR;
-	__IO uint32_t BSRR;
-	__IO uint32_t LCKR;
-	__IO uint32_t AFR[2]; /* [0] --> AFRL, [1] ---> AFRH */
+	__IO u32 MODER;
+	__IO u32 OTYPER;
+	__IO u32 OSPEEDR;
+	__IO u32 PUPDR;
+	__IO u32 IDR;
+	__IO u32 ODR;
+	__IO u32 BSRR;
+	__IO u32 LCKR;
+	__IO u32 AFR[2]; /* [0] --> AFRL, [1] ---> AFRH */
 } GPIO_TypeDef;
 
 
@@ -186,37 +170,38 @@ typedef struct {
  */
 
 typedef struct {
-	__IO uint32_t CR;
-	__IO uint32_t PLLCFGR;
-	__IO uint32_t CFGR;
-	__IO uint32_t CIR;
-	__IO uint32_t AHB1RSTR;
-	__IO uint32_t AHB2RSTR;
-	__IO uint32_t AHB3RSTR;
-	__IO uint32_t RESERVED0;
-	__IO uint32_t APB1RSTR;
-	__IO uint32_t APB2RSTR;
-	__IO uint32_t RESERVED1[2];
-	__IO uint32_t AHB1ENR;
-	__IO uint32_t AHB2ENR;
-	__IO uint32_t AHB3ENR;
-	__IO uint32_t RESERVED2;
-	__IO uint32_t APB1ENR;
-	__IO uint32_t APB2ENR;
-	__IO uint32_t RESERVED3[2];
-	__IO uint32_t AHB1LPENR;
-	__IO uint32_t AHB2LPENR;
-	__IO uint32_t AHB3LPENR;
-	__IO uint32_t RESERVED4;
-	__IO uint32_t APB1LPENR;
-	__IO uint32_t APB2LPENR;
-	__IO uint32_t RESERVED5[2];
-	__IO uint32_t BDCR;
-	__IO uint32_t CSR;
-	__IO uint32_t RESERVED6[2];
-	__IO uint32_t RCC_SSCGR;
-	__IO uint32_t PLLI2SCFGR;
+	__IO u32 CR;
+	__IO u32 PLLCFGR;
+	__IO u32 CFGR;
+	__IO u32 CIR;
+	__IO u32 AHB1RSTR;
+	__IO u32 AHB2RSTR;
+	__IO u32 AHB3RSTR;
+	__IO u32 RESERVED0;
+	__IO u32 APB1RSTR;
+	__IO u32 APB2RSTR;
+	__IO u32 RESERVED1[2];
+	__IO u32 AHB1ENR;
+	__IO u32 AHB2ENR;
+	__IO u32 AHB3ENR;
+	__IO u32 RESERVED2;
+	__IO u32 APB1ENR;
+	__IO u32 APB2ENR;
+	__IO u32 RESERVED3[2];
+	__IO u32 AHB1LPENR;
+	__IO u32 AHB2LPENR;
+	__IO u32 AHB3LPENR;
+	__IO u32 RESERVED4;
+	__IO u32 APB1LPENR;
+	__IO u32 APB2LPENR;
+	__IO u32 RESERVED5[2];
+	__IO u32 BDCR;
+	__IO u32 CSR;
+	__IO u32 RESERVED6[2];
+	__IO u32 RCC_SSCGR;
+	__IO u32 PLLI2SCFGR;
 } RCC_TypeDef;
+
 
 
 /*
@@ -225,13 +210,14 @@ typedef struct {
 
 
 typedef struct {
-	__IO uint32_t IMR;
-	__IO uint32_t EMR;
-	__IO uint32_t RTSR;
-	__IO uint32_t FTSR;
-	__IO uint32_t SWIER;
-	__IO uint32_t PR;
+	__IO u32 IMR;
+	__IO u32 EMR;
+	__IO u32 RTSR;
+	__IO u32 FTSR;
+	__IO u32 SWIER;
+	__IO u32 PR;
 } EXTI_TypeDef;
+
 
 
 /*
@@ -239,12 +225,68 @@ typedef struct {
  */
 
 typedef struct {
-	__IO uint32_t MEMRMP;
-	__IO uint32_t PMC;
-	__IO uint32_t EXTICR[4];
-	__IO uint32_t RESERVED1;
-	__IO uint32_t CMPCR;
+	__IO u32 MEMRMP;
+	__IO u32 PMC;
+	__IO u32 EXTICR[4];
+	__IO u32 RESERVED1;
+	__IO u32 CMPCR;
 } SYSCFG_TypeDef;
+
+
+
+/*
+ *	Structural Definition of USARTx Peripheral
+ */
+
+typedef struct {
+	__IO u32 SR;
+	__IO u32 DR;
+	__IO u32 BRR;
+	__IO u32 CR[3];
+	__IO u32 GTPR;
+
+} USARTx_TypeDef;
+
+
+
+/*
+ *	Structural Definition of USARTx Peripheral
+ */
+
+typedef struct {
+	__IO u32 CR1;
+	__IO u32 CR2;
+	__IO u32 SR;
+	__IO u32 DR;
+	__IO u32 CRCPR;
+	__IO u32 RXCRCR;
+	__IO u32 TXCRCR;
+	__IO u32 I2SCFGR;
+	__IO u32 I2SPR;
+} SPIx_TypeDef;
+
+
+
+/*
+ *	Structural Definition of NVIC
+ */
+
+typedef struct {
+	__IO u32 ISER[8];
+	__IO u32 RESERVED[24];
+	__IO u32 ICER[8];
+	__IO u32 RESERVED1[24];
+	__IO u32 ISPR[8];
+	__IO u32 RESERVED2[24];
+	__IO u32 ICPR[8];
+	__IO u32 RESERVED3[24];
+	__IO u32 IABR[8];
+	__IO u32 RESERVED4[56];
+	__IO u32 IPR[60];
+	__IO u32 RESERVED5[644];
+	__IO u32 STIR;
+} NVIC_TypeDef;
+
 
 /*
  *  Addresses Type casted to structural definitions
@@ -259,6 +301,23 @@ typedef struct {
 #define RCC 	((RCC_TypeDef *) RCC_BASE)
 #define EXTI	((EXTI_TypeDef *) EXTI_BASE)
 #define SYSCFG	((SYSCFG_TypeDef *) SYSCFG_BASE)
+
+#define USART1	((USARTx_TypeDef *) USART1_BASE)
+#define USART2	((USARTx_TypeDef *) USART2_BASE)
+#define USART3	((USARTx_TypeDef *) USART3_BASE)
+#define UART4	((USARTx_TypeDef *) UART4_BASE)
+#define UART5	((USARTx_TypeDef *) UART5_BASE)
+#define USART6	((USARTx_TypeDef *) USART6_BASE)
+
+#define SPI1	((SPIx_TypeDef *) SPI1_BASE)
+#define SPI2	((SPIx_TypeDef *) SPI2_BASE)
+#define SPI3	((SPIx_TypeDef *) SPI3_BASE)
+#define SPI4	((SPIx_TypeDef *) SPI4_BASE)
+#define SPI5	((SPIx_TypeDef *) SPI5_BASE)
+#define SPI6	((SPIx_TypeDef *) SPI6_BASE)
+
+
+#define NVIC	((NVIC_TypeDef *) NVIC_BASE)
 
 /*---------------------------- Clock Enable Macros ----------------------------*/
 
@@ -298,6 +357,7 @@ typedef struct {
 #define USART3_CLK_EN()			(RCC->APB1ENR |= (1 << 18))
 #define UART4_CLK_EN()			(RCC->APB1ENR |= (1 << 19))
 #define UART5_CLK_EN()			(RCC->APB1ENR |= (1 << 20))
+#define USART6_CLK_EN()			(RCC->APB2ENR |= (1 << 5))
 
 /* 
  * Clock Enable Macros for SYSCFG peripherals
@@ -347,6 +407,7 @@ typedef struct {
 #define USART3_CLK_DI()			(RCC->APB1ENR &= ~(1 << 18))
 #define UART4_CLK_DI()			(RCC->APB1ENR &= ~(1 << 19))
 #define UART5_CLK_DI()			(RCC->APB1ENR &= ~(1 << 20))
+#define USART6_CLK_DI()			(RCC->APB2ENR &= ~(1 << 5))
 
 /* 
  *  Clock Disable Macros for SYSCFGx peripherals
@@ -361,11 +422,36 @@ typedef struct {
  *  GPIOx Reset macros
  */
 
-#define GPIOA_RST()				do { (RCC->AHB1RSTR |= (1 << 0)); (RCC->AHB1RSTR &= ~(1 << 0)); } while(0)
+#define GPIOA_RST()				do { (RCC->AHB1RSTR |= (1 << 0)); (RCC->AHB1RSTR &= ~(1 << 0)); } while(0)    // seding a high to low signal to reset
 #define GPIOB_RST()				do { (RCC->AHB1RSTR |= (1 << 1)); (RCC->AHB1RSTR &= ~(1 << 1)); } while(0)
 #define GPIOC_RST()				do { (RCC->AHB1RSTR |= (1 << 2)); (RCC->AHB1RSTR &= ~(1 << 2)); } while(0)
 #define GPIOD_RST()				do { (RCC->AHB1RSTR |= (1 << 3)); (RCC->AHB1RSTR &= ~(1 << 3)); } while(0)
 #define GPIOE_RST()				do { (RCC->AHB1RSTR |= (1 << 4)); (RCC->AHB1RSTR &= ~(1 << 4)); } while(0)
+
+
+/*
+ *  USARTx Reset Macros
+ */
+
+#define USART1_RST()			do { (RCC->APB2RSTR |= (1 << 4)); (RCC->APB2RSTR &= ~(1 << 4));   	} while(0)
+#define USART2_RST()			do { (RCC->APB1RSTR |= (1 << 17)); (RCC->APB1RSTR &= ~(1 << 17)); 	} while(0)
+#define USART3_RST()			do { (RCC->APB1RSTR |= (1 << 18)); (RCC->APB1RSTR &= ~(1 << 18)); 	} while(0)
+#define UART4_RST()				do { (RCC->APB1RSTR |= (1 << 19)); (RCC->APB1RSTR &= ~(1 << 19)); 	} while(0)
+#define UART5_RST()				do { (RCC->APB1RSTR |= (1 << 20)); (RCC->APB1RSTR &= ~(1 << 20)); 	} while(0)
+#define USART6_RST()			do { (RCC->APB2RSTR |= (1 << 5)); (RCC->APB2RSTR &= ~(1 << 5)); 	} while(0)
+
+
+
+/*
+ *  SPIx Reset Macros
+ */
+
+#define SPI1_RST()				do { (RCC->APB2RSTR |= (1 << 12)); (RCC->APB2RSTR &= ~(1 << 12));   	} while(0)
+#define SPI2_RST()				do { (RCC->APB1RSTR |= (1 << 14)); (RCC->APB1RSTR &= ~(1 << 14)); 	} while(0)
+#define SPI3_RST()				do { (RCC->APB1RSTR |= (1 << 15)); (RCC->APB1RSTR &= ~(1 << 15)); 	} while(0)
+
+
+
 
 
 /*  Some generic Macros */
@@ -383,14 +469,13 @@ typedef struct {
  */
 
 #define GPIO_BASEADDR_TO_CODE(x)		((x == GPIOA) ? 0 : \
-								   	   	 (x == GPIOB) ? 1 : \
+										 (x == GPIOB) ? 1 : \
 										 (x == GPIOC) ? 2 : \
-									   	 (x == GPIOD) ? 3 : \
+										 (x == GPIOD) ? 3 : \
 										 (x == GPIOE) ? 4 : 0)
 
-
 /*
- *  IRQ numbers for the STM32F407xx MCU
+ *  EXTI IRQ numbers.
  */
 
 #define IRQ_NO_EXTI0			6
@@ -400,6 +485,25 @@ typedef struct {
 #define IRQ_NO_EXTI4			10
 #define IRQ_NO_EXTI9_5			23
 #define IRQ_NO_EXTI15_10		40
+
+
+/*
+ *  SPI IRQ Numbers
+ */
+
+#define IRQ_NO_SPI1				35
+#define IRQ_NO_SPI2				36
+#define IRQ_NO_SPI3				51
+
+
+/*
+ *  USART IRQ Numbers
+ */
+
+
+/*
+ *  I2C IRQ Numbers
+ */
 
 
 /*
@@ -426,9 +530,120 @@ typedef struct {
 
 
 
+
+
+/************************************* Bit Position Definations of USART Peripheral ************************************/
 /*
- *
+ *  Bit position definitions USART_SR
  */
+#define USART_SR_PE				0
+#define USART_SR_FE				1
+#define USART_SR_NF				2
+#define USART_SR_ORE			3
+#define USART_SR_IDLE			4
+#define USART_SR_RXNE			5
+#define USART_SR_TC				6
+#define USART_SR_TXE			7
+#define USART_SR_LBD			8
+#define USART_SR_CTS			9
+
+/*
+ *  Bit position definitions USART_CR1
+ */
+#define USART_CR1_SBK			0
+#define USART_CR1_RWU			1
+#define USART_CR1_RE			2
+#define USART_CR1_TE			3
+#define USART_CR1_IDLEIE		4
+#define USART_CR1_RXNEIE		5
+#define USART_CR1_TCIE			6
+#define USART_CR1_TXEIE			7
+#define USART_CR1_PEIE			8
+#define USART_CR1_PS			9
+#define USART_CR1_PCE			10
+#define USART_CR1_WAKE			11
+#define USART_CR1_M				12
+#define USART_CR1_UE			13
+#define USART_CR1_OVER8			15
+
+/*
+ *  Bit position definitions USART_CR2
+ */
+#define USART_CR2_ADD			0
+#define USART_CR2_LBDL			5
+#define USART_CR2_LBDIE			6
+#define USART_CR2_LBCL			8
+#define USART_CR2_CPHA			9
+#define USART_CR2_CPOL			10
+#define USART_CR2_CLKEN			11
+#define USART_CR2_STOP			12
+#define USART_CR2_LINEN			14
+
+
+/*
+ *  Bit position definitions USART_CR3
+ */
+#define USART_CR3_EIE			0
+#define USART_CR3_IREN			1
+#define USART_CR3_IRLP			2
+#define USART_CR3_HDSEL			3
+#define USART_CR3_NACK			4
+#define USART_CR3_SCEN			5
+#define USART_CR3_DMAR			6
+#define USART_CR3_DMAT			7
+#define USART_CR3_RTSE			8
+#define USART_CR3_CTSE			9
+#define USART_CR3_CTSIE			10
+#define USART_CR3_ONEBIT		11
+
+
+/************************************* Bit Position Definations of SPI Peripheral ************************************/
+
+/*
+ *  Bit position definitions SPI_SR
+ */
+
+#define SPI_SR_RXNE				0
+#define SPI_SR_TXE				1
+#define SPI_SR_CHSIDE			2
+#define SPI_SR_UDR				3
+#define SPI_SR_CRCERR			4
+#define SPI_SR_MODF				5
+#define SPI_SR_OVR				6
+#define SPI_SR_BSY				7
+#define SPI_SR_FRE				8
+
+/*
+ *  Bit position definitions SPI_CR1
+ */
+
+#define SPI_CR1_CPHA			0
+#define SPI_CR1_CPOL			1
+#define SPI_CR1_MSTR			2
+#define SPI_CR1_BR				3
+#define SPI_CR1_SPE				6
+#define SPI_CR1_LSBFIRST		7
+#define SPI_CR1_SSI				8
+#define SPI_CR1_SSM				9
+#define SPI_CR1_RXONLY			10
+#define SPI_CR1_DFF				11
+#define SPI_CR1_CRCNEXT			12
+#define SPI_CR1_CRCEN			13
+#define SPI_CR1_BIDIOE			14
+#define SPI_CR1_BIDIMODE		15
+
+/*
+ *  Bit position definitions SPI_CR2
+ */
+
+#define SPI_CR2_RXDMAEN			0
+#define SPI_CR2_TXDMAEN			1
+#define SPI_CR2_SSOE			2
+#define SPI_CR2_FRF				4
+#define SPI_CR2_ERRIE			5
+#define SPI_CR2_RXNEIE			6
+#define SPI_CR2_TXEIE			7
+
 
 
 
