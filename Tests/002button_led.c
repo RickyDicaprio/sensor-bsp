@@ -4,8 +4,6 @@
 
 extern void button_led(void);
 
-
-
 void button_led(void) {
 
 	GPIO_Handle_t GpioBtn, GpioLed;

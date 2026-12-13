@@ -21,9 +21,6 @@
  *
  * ***************************************************************/
 
-
-
-
 void USART_PeriClockControl(USARTx_TypeDef* pUSARTx, u8 EnOrDi) {
 	if(EnOrDi == ENABLE) {
 		if(pUSARTx == USART1) 		{ USART1_CLK_EN(); }
@@ -99,7 +96,7 @@ void USART_SetBaudRate(USARTx_TypeDef *pUSARTx, u32 BaudRate) {
  * ***************************************************************/
 
 void USART_Init(USARTx_Handle_t *pUSARTx_Handle) {
-	USART_PeriClockControl(pUSARTx_Handle->pUSARTx, ENABLE); // we can do this in the driver code as well
+//	USART_PeriClockControl(pUSARTx_Handle->pUSARTx, ENABLE); // we can do this in the driver code as well
 
 	/********************************* Configuration of CR1 ***************************************/
 
@@ -287,8 +284,19 @@ void USART_RecieveData(USARTx_Handle_t* pUSARTx_Handle, u8 *pRxBuffer, u32 Len) 
  *
  * ***************************************************************/
 
-u8 USART_SendDataIT(USARTx_TypeDef* pUSARTx, u8 *pTxBuffer, u32 Len) {
+u8 USART_SendDataIT(USARTx_Handle_t* pUSARTx_Handle, u8 *pTxBuffer, u32 Len) {
+	u8 state = pUSARTx_Handle->TxState;
 
+	if(state != USART_BUSY_TX) {
+		pUSARTx_Handle->pTxBuffer = pTxBuffer;
+		pUSARTx_Handle->TxLen = Len;
+
+
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << USART_CR1_TCIE);
+
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << USART_CR1_TXEIE);
+	}
+	return state;
 }
 
 
@@ -304,12 +312,20 @@ u8 USART_SendDataIT(USARTx_TypeDef* pUSARTx, u8 *pTxBuffer, u32 Len) {
  *
  * ***************************************************************/
 
-u8 USART_RecieveDataIT(USARTx_TypeDef* pUSARTx, u8 *pRxBuffer, u32 Data) {
+u8 USART_RecieveDataIT(USARTx_Handle_t* pUSARTx_Handle, u8 *pRxBuffer, u32 Len) {
+	u8 state = pUSARTx_Handle->RxState;
+
+	if(state != USART_BUSY_RX) {
+		pUSARTx_Handle->pRxBuffer = pRxBuffer;
+		pUSARTx_Handle->RxLen = Len;
+
+		pUSARTx_Handle->RxState = USART_BUSY_RX;
+
+		pUSARTx_Handle->pUSARTx->CR[0] |= (1 << USART_CR1_RXNEIE);
+
+	}
+	return state;
 }
-
-
-
-
 
 
 
@@ -324,9 +340,8 @@ u8 USART_RecieveDataIT(USARTx_TypeDef* pUSARTx, u8 *pRxBuffer, u32 Data) {
  * ***************************************************************/
 
 void USART_IRQPriorityConfig(u8 IRQNumber, u32 IRQPriority) {
-	u32 value = IRQPriority << 4;
 	NVIC->IPR[IRQNumber/4] &= ~(0xFFUL << ((IRQNumber%4)*8));
-	NVIC->IPR[IRQNumber/4] |= ~(IRQPriority << ((IRQNumber%4)*8));
+	NVIC->IPR[IRQNumber/4] |= (IRQPriority << ((IRQNumber%4)*8));
 }
 
 
@@ -367,16 +382,81 @@ void USART_IRQInterruptConfig(u8 IRQNumber, u8 EnorDi) {
  *
  * ***************************************************************/
 
-void USART_IRQHandling(USARTx_Handle_t *pHandle) {
+void USART_IRQHandling(USARTx_Handle_t *pUSARTx_Handle) {
 	// 1. Check the TC and TCIE (Transmission Complete Flag)
+	u8 temp1 = 1UL & (pUSARTx_Handle->pUSARTx->SR >> USART_SR_TC);
+	u8 temp2 = 1UL & (pUSARTx_Handle->pUSARTx->CR[0] >> USART_CR1_TCIE);
 
+	if(temp1 && temp2 && (pUSARTx_Handle->TxLen == 0) && (pUSARTx_Handle->TxState == USART_BUSY_TX)) {
+		pUSARTx_Handle->pUSARTx->SR &= ~(1 << USART_SR_TC);
+		pUSARTx_Handle->TxLen = 0;
+		pUSARTx_Handle->TxState = USART_READY;
+		pUSARTx_Handle->pTxBuffer = NULL;
+		USART_ApplicationEventCallback(pUSARTx_Handle, USART_EVENT_TX_CMPLT);
+	}
 
 	// 2. TXE and TXEIE
+	temp1 = 1UL & (pUSARTx_Handle->pUSARTx->SR >> USART_SR_TXE);
+	temp2 = 1UL & (pUSARTx_Handle->pUSARTx->CR[0] >> USART_CR1_TXEIE);
+
+	if(pUSARTx_Handle->TxLen > 0) {  // if the Len > 0
+		if(pUSARTx_Handle->USARTx_Config.WordLength == USART_WORDLEN_9) {
+			// if 9BIT, load the DR with 2bytes masking the bits other than first 9 bits
+			pUSARTx_Handle->pUSARTx->DR = (*((u16*)pUSARTx_Handle->pTxBuffer) & (u16)0x01FF);
+
+			// check for parity bit
+			if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_DI) {
+				// No parity is used in this transfer. so, 9bits of user data will be sent
+				pUSARTx_Handle->pTxBuffer += 2;
+			} else {
+				//Parity is enabled so 8 bits will be sent
+				//The 9th bit will be replaced by the parity bit by the hardware
+				pUSARTx_Handle->pTxBuffer++;
+			}
+		} else {
+			// This is 8bit data transfer
+			pUSARTx_Handle->pUSARTx->DR = (*pUSARTx_Handle->pTxBuffer  & (u8)0xFF);
+			pUSARTx_Handle->pTxBuffer++;
+		}
+	} else { // if the Len == 0
+		pUSARTx_Handle->pUSARTx->CR[0] &= ~(1 << USART_CR1_TXEIE);
+	}
+
 
 
 	// 3. RXNE and RXNEIE
 
+	temp1 = 1UL & (pUSARTx_Handle->pUSARTx->SR >> USART_SR_RXNE);
+	temp2 = 1UL & (pUSARTx_Handle->pUSARTx->SR >> USART_CR1_RXNEIE);
 
+	if(pUSARTx_Handle->RxLen > 0) {
+		if(pUSARTx_Handle->USARTx_Config.WordLength == USART_WORDLEN_9) {
+			if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_DI) {
+				*((u16*)pUSARTx_Handle->pRxBuffer) = (pUSARTx_Handle->pUSARTx->DR & (u16)0x1FF);
+				pUSARTx_Handle->pRxBuffer += 2;
+				pUSARTx_Handle->RxLen -= 2;
+			} else {
+				*pUSARTx_Handle->pRxBuffer = pUSARTx_Handle->pUSARTx->DR & (u8)0xFF;
+				pUSARTx_Handle->pRxBuffer++;
+				pUSARTx_Handle->RxLen--;
+			}
+		} else { // 8 Bit word length
+			if(pUSARTx_Handle->USARTx_Config.ParityControl == USART_PARITY_DI) {
+				*pUSARTx_Handle->pRxBuffer = pUSARTx_Handle->pUSARTx->DR & (u8)0xFF;
+			} else {
+				*pUSARTx_Handle->pRxBuffer = pUSARTx_Handle->pUSARTx->DR & (u8)0x7F;
+			}
+			pUSARTx_Handle->pRxBuffer++;
+			pUSARTx_Handle->RxLen--;
+		}
+	}
+
+	if(pUSARTx_Handle->RxLen == 0) {
+		pUSARTx_Handle->pUSARTx->CR[0] &= ~(1 << USART_CR1_RXNEIE);
+		pUSARTx_Handle->RxState = USART_READY;
+		pUSARTx_Handle->pRxBuffer = NULL;
+		USART_ApplicationEventCallback(pUSARTx_Handle, USART_EVENT_RX_CMPLT);
+	}
 }
 
 
@@ -445,6 +525,11 @@ u8 USART_GetFlagStatus(USARTx_TypeDef *pUSARTx, u8 FlagName) {
 }
 
 
+
+
+__attribute__((weak)) void USART_ApplicationEventCallback(USARTx_Handle_t *pUSARTHandle,u8 EventName) {
+
+}
 
 
 

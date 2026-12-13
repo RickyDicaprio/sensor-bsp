@@ -11,7 +11,7 @@
 
  /*
   * Peripheral clock setup
- */
+  */
 
 
 /* ***************************************************************
@@ -247,8 +247,6 @@ u8 SPI_RecieveDataIT(SPIx_Handle_t* pSPIx_Handle, u8* pRxBuffer, u32 Len) {
 	}
 	return state;
 }
-
-
 
 /* ***************************************************************
  *  @fn                 - SPI_IRQEnOrDi

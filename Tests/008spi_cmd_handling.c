@@ -91,13 +91,13 @@ void SPI2_Inits(void)
 	SPI_PeriClockControl(SPI2, ENABLE);
 
 	SPI2Handle.pSPIx = SPI2;
-	SPI2Handle.SPIx_Config.DeviceMode = SPI_DEVICE_MODE_MASTER;
-	SPI2Handle.SPIx_Config.BusConfig  = SPI_BUS_CONFIG_FD;
-	SPI2Handle.SPIx_Config.BaudRate   = SPI_CLOCK_PRESCALER_32;   // try 64 or 128 if bytes go missing
-	SPI2Handle.SPIx_Config.DFF        = SPI_DFF_8;
-	SPI2Handle.SPIx_Config.CPOL       = SPI_CPOL_0;
-	SPI2Handle.SPIx_Config.CPHA       = SPI_CPHA_1;               // must match the slave
-	SPI2Handle.SPIx_Config.SSM        = SPI_SSM_HW;               // hardware NSS management
+	SPI2Handle.SPIx_Config.DeviceMode 	= SPI_DEVICE_MODE_MASTER;
+	SPI2Handle.SPIx_Config.BusConfig  	= SPI_BUS_CONFIG_FD;
+	SPI2Handle.SPIx_Config.BaudRate   	= SPI_CLOCK_PRESCALER_32;
+	SPI2Handle.SPIx_Config.DFF        	= SPI_DFF_8;
+	SPI2Handle.SPIx_Config.CPOL       	= SPI_CPOL_0;
+	SPI2Handle.SPIx_Config.CPHA       	= SPI_CPHA_1;               // must match the slave
+	SPI2Handle.SPIx_Config.SSM        	= SPI_SSM_HW;               // hardware NSS management
 
 	SPI_Init(&SPI2Handle);
 }
@@ -111,20 +111,20 @@ void GPIO_ButtonInit1(void)
 
 	//this is btn gpio configuration
 	GPIOBtn.pGPIOx = GPIOA;
-	GPIOBtn.GPIO_PinConfig.PinNumber = GPIO_PIN_0;
-	GPIOBtn.GPIO_PinConfig.PinMode = GPIO_MODE_INPUT;
-	GPIOBtn.GPIO_PinConfig.PinSpeed = GPIO_OSPEED_H;
-	GPIOBtn.GPIO_PinConfig.PinPuPdControl = GPIO_PUPD_NONE;
+	GPIOBtn.GPIO_PinConfig.PinNumber 		= GPIO_PIN_0;
+	GPIOBtn.GPIO_PinConfig.PinMode 			= GPIO_MODE_INPUT;
+	GPIOBtn.GPIO_PinConfig.PinSpeed 		= GPIO_OSPEED_H;
+	GPIOBtn.GPIO_PinConfig.PinPuPdControl 	= GPIO_PUPD_NONE;
 
 	GPIO_Init(&GPIOBtn);
 
 	//this is led gpio configuration
 	GpioLed.pGPIOx = GPIOD;
-	GpioLed.GPIO_PinConfig.PinNumber = GPIO_PIN_12;
-	GpioLed.GPIO_PinConfig.PinMode = GPIO_MODE_OUTPUT;
-	GpioLed.GPIO_PinConfig.PinSpeed = GPIO_OSPEED_H;
-	GpioLed.GPIO_PinConfig.PinOPType = GPIO_OTYPE_OD;
-	GpioLed.GPIO_PinConfig.PinPuPdControl = GPIO_PUPD_NONE;
+	GpioLed.GPIO_PinConfig.PinNumber 		= GPIO_PIN_12;
+	GpioLed.GPIO_PinConfig.PinMode 			= GPIO_MODE_OUTPUT;
+	GpioLed.GPIO_PinConfig.PinSpeed 		= GPIO_OSPEED_H;
+	GpioLed.GPIO_PinConfig.PinOPType 		= GPIO_OTYPE_OD;
+	GpioLed.GPIO_PinConfig.PinPuPdControl 	= GPIO_PUPD_NONE;
 
 	GPIO_Init(&GpioLed);
 }

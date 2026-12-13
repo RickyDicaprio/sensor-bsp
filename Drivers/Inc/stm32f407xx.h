@@ -499,7 +499,12 @@ typedef struct {
 /*
  *  USART IRQ Numbers
  */
-
+#define IRQ_NO_USART1			37
+#define IRQ_NO_USART2			38
+#define IRQ_NO_USART3			39
+#define IRQ_NO_UART4			52
+#define IRQ_NO_UART5			53
+#define IRQ_NO_USART6			71
 
 /*
  *  I2C IRQ Numbers

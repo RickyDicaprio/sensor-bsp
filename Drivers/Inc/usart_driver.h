@@ -38,8 +38,30 @@ typedef struct {
 typedef struct {
 	USARTx_TypeDef* pUSARTx;
 	USARTx_Config_t USARTx_Config;
+	u8 TxState;
+	u8 RxState;
+	u8* pTxBuffer;
+	u8* pRxBuffer;
+	u32 TxLen;
+	u32 RxLen;
 } USARTx_Handle_t;
 
+
+
+
+
+/*
+ *	USART States
+ */
+#define USART_READY		0
+#define USART_BUSY_TX	1
+#define USART_BUSY_RX	2
+
+/*
+ *	USART Application Call Back Events
+ */
+#define USART_EVENT_TX_CMPLT 	0
+#define USART_EVENT_RX_CMPLT 	1
 
 
 /**********************************************************************************************
@@ -157,8 +179,8 @@ void USART_DeInit(USARTx_Handle_t *pUSARTx);			/*!<  >*/
 void USART_SetBaudRate(USARTx_TypeDef *pUSARTx, u32 BaudRate);
 void USART_SendData(USARTx_Handle_t *pUSARTx_Handle, u8 *pTxBuffer, u32 Len);			/*!<  >*/
 void USART_RecieveData(USARTx_Handle_t *pUSARTx_Handle, u8 *pRxBuffer, u32 Data);		/*!<  >*/
-u8 USART_SendDataIT(USARTx_TypeDef* pUSARTx, u8 *pTxBuffer, u32 Len);					/*!<  >*/
-u8 USART_RecieveDataIT(USARTx_TypeDef* pUSARTx, u8 *pRxBuffer, u32 Data);				/*!<  >*/
+u8 USART_SendDataIT(USARTx_Handle_t* pUSARTx_Handle, u8 *pTxBuffer, u32 Len);					/*!<  >*/
+u8 USART_RecieveDataIT(USARTx_Handle_t* pUSARTx_Handle, u8 *pRxBuffer, u32 Data);				/*!<  >*/
 
 
 
