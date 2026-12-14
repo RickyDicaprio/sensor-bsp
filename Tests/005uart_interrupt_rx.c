@@ -17,9 +17,9 @@ extern void usart_interrupt_rx(void);
 USARTx_Handle_t Usart1;
 //char *messages[3] = {"first message by stm", "second message by stm", "third message by stm"};
 char *messages[3] = {
-    "first message ",   // 13 chars + 5 spaces = 18
-    "second message",
-	"third project "// 18 chars
+    "a",   // 13 chars + 5 spaces = 18
+    "a",
+	"a"// 18 chars
 };
 char recieve_buffer[1024];
 __IO bool dataSent = false;
@@ -85,9 +85,12 @@ void EXTI4_IRQHandler(void) {
 
 	dataSent = true;
 	GPIO_ISRHandling(GPIO_PIN_4);
+//	GPIO_ToggleOutputPin(GPIOB, GPIO_PIN_5);
 }
 
 void USART1_IRQHandler(void) {
+	GPIO_WriteOutputPin(GPIOB, GPIO_PIN_5, ENABLE);
+	for(__IO u32 i = 0; i < 20000000; i++);
 	USART_IRQHandling(&Usart1);
 }
 
@@ -110,7 +113,7 @@ void usart_interrupt_rx() {
 
 	while(1) {
 		while(!dataSent);
-		for(__IO u32 i = 0; i < 200000; i++);
+		for(__IO u32 i = 0; i < 2000000; i++);
 		dataSent = false;
 		 // for the next transmision;
 		ind %= 3;
@@ -122,10 +125,12 @@ void usart_interrupt_rx() {
 		printf("Transmitted Message: %s\n", messages[ind]);
 
 		while(!recieveCmplt);
+		GPIO_WriteOutputPin(GPIOB, GPIO_PIN_5, DISABLE);
+		for(__IO u32 i = 0; i < 20000000; i++);
+
 		recieveCmplt = false;
 
 		recieve_buffer[strlen(messages[ind])] = '\0';
-
 		printf("Recieved Message: %s\n", recieve_buffer);
 
 		ind++;

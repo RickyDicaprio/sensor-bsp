@@ -8,8 +8,8 @@
 
 /* This is a gpio header file which allows the user to configure the required GPIOx. */
 
-#ifndef GPIO_DRIVER_H_
-#define GPIO_DRIVER_H_
+#ifndef INC_GPIO_DRIVER_H_
+#define INC_GPIO_DRIVER_H_
 
 
 #include "stm32f407xx.h"
